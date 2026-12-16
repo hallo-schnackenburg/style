@@ -23,7 +23,8 @@ Type: Inter variable with optical size. Titles weight 600, letter-spacing -0.02e
 ## Components
 
 - **Header**: site name left (`.site-name`), account right. Its left edge is the left edge of the content below. On full-window pages (picture page) the header takes the panels' edge (`--edge`).
-- **Pill** (`.pill`, `.back`): outline, leads somewhere (back, album, person). The back pill names where the person came from, not where the picture belongs.
+- **Pill** (`.pill`): outline, leads somewhere (album, person).
+- **Back** (`.back`): a plain muted link without frame, no side padding, so its text sits on the content edge. It names where the person came from, not where the picture belongs.
 - **Button** (`.button`, `.button.block`): amber, one per page, full width on the upload page. **Danger** (`.danger`): outline in red, never filled.
 - **Panel** (`.panel`): white, very round, on the light grey ground; used for the picture page. Content pages stay white.
 - **Rows** (`.rows`): pictures in their own proportions, justified rows like a photo stream; `--r` is width / height.
@@ -44,3 +45,5 @@ Type: Inter variable with optical size. Titles weight 600, letter-spacing -0.02e
 1. Run `style/check.js` on every changed page at 390, 800 and 1600 px (`eval(localStorage.styleCheck)` after pasting it once, or paste it into the console). It measures overflow, cut-off text, baselines, header edge, tap targets, contrast and pill shapes and control heights. An empty list is the floor, not the goal.
 2. Look at screenshots at the same widths, including the loading state (skeleton) and the empty state.
 3. Open every dialog and popup that the change touches.
+
+- **Text field** (`input.field`): large size like `.button.block`, pill-shaped, a frame in the same grey as the pill's.

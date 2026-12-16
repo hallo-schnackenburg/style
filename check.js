@@ -67,11 +67,11 @@ window.styleCheck = function styleCheck() {
   }
 
   // 7. one outline of pills: all of them share the radius of the pill
-  for (const el of document.querySelectorAll('.pill, .back, .button, .danger')) {
+  for (const el of document.querySelectorAll('.pill, .button, .danger')) {
     if (visible(el) && parseFloat(getComputedStyle(el).borderTopLeftRadius) < 20 && rect(el).height > 30) flag('shape', 'not a pill', el)
   }
   // 8. regular controls share one height (the large button and the chips inside facts are the only other sizes)
-  const heights = new Set([...document.querySelectorAll('.pill, .back, .button:not(.block), .danger')].filter((el) => visible(el) && !el.closest('.facts')).map((el) => Math.round(rect(el).height)))
+  const heights = new Set([...document.querySelectorAll('.pill, .button:not(.block), .danger')].filter((el) => visible(el) && !el.closest('.facts')).map((el) => Math.round(rect(el).height)))
   if (heights.size > 1) flag('size', `controls have different heights: ${[...heights].join(', ')}px`)
   return out
 }
