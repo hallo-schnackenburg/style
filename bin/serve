@@ -1,0 +1,23 @@
+#!/usr/bin/env ruby
+# Serves this folder for the visual reference: http://localhost:4010 (PORT to change it). Plain stdlib, no gems.
+require "socket"
+
+root = File.expand_path("..", __dir__)
+types = { ".html" => "text/html", ".css" => "text/css", ".js" => "text/javascript", ".woff2" => "font/woff2", ".jpg" => "image/jpeg", ".txt" => "text/plain", ".md" => "text/plain" }
+server = TCPServer.new("127.0.0.1", Integer(ENV.fetch("PORT", 4010)))
+puts "style: http://localhost:#{server.addr[1]}"
+
+loop do
+  Thread.start(server.accept) do |client|
+    path = client.gets.to_s.split[1].to_s.split("?").first.to_s
+    path = "/index.html" if path == "/"
+    file = File.expand_path(File.join(root, path))
+    if file.start_with?(root + "/") && File.file?(file)
+      body = File.binread(file)
+      client.write "HTTP/1.1 200 OK\r\nContent-Type: #{types.fetch(File.extname(file), 'application/octet-stream')}\r\nContent-Length: #{body.bytesize}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n#{body}"
+    else
+      client.write "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+    end
+    client.close
+  end
+end

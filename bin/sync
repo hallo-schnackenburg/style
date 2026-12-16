@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Copies the shared style (tokens, components, fonts) into a consumer: `bin/sync ../photos/assets/shared`
+set -euo pipefail
+here="$(cd "$(dirname "$0")/.." && pwd)"
+target="${1:?usage: bin/sync <target directory>}"
+mkdir -p "$target/fonts"
+cp "$here/tokens.css" "$here/components.css" "$target/"
+cp "$here"/fonts/* "$target/fonts/"
+echo "style copied to $target"

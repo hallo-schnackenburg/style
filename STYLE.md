@@ -1,0 +1,46 @@
+# Style of the Schnackenburg apps
+
+One look for everything people see: photos, me, id, later the editor. The look lives in this folder: `tokens.css` (colour, type, shape), `components.css` (header, pills, buttons, panels, rows, facts, dialog, skeletons) and `fonts/`. `index.html` is the visual reference (`style/bin/serve`, then http://localhost:4010).
+
+Consumers get a copy: `style/bin/sync <app>/assets/shared`, imported by the app's own stylesheet (`@import url('shared/tokens.css')`, `@import url('shared/components.css')`). Never edit the copies; change it here, sync, check.
+
+## Principles
+
+- Quiet by default, one loud thing per page: the title, or the amber button. Everything else recedes.
+- Minimalist. Function is clear from context and precision, not from explanatory text. No help text unless asked for.
+- Sans-serif only (Inter). No serif headings. No thick dashed lines.
+- Pictures are the content: no frames, no shadows on them, rounded corners only.
+- Businesslike German, no chatty phrasing. Gender with the colon (Bürgermeister:in). A middot has a space on both sides (`Dezember 2026 · 4 Fotos`).
+
+## Tokens
+
+Use the variables, never literal values. Colours: `--text`, `--muted`, `--line`, `--bg`, `--ground` (light grey behind white panels), `--surface` (panels, dialogs), `--tile` (skeletons), `--accent` (links), `--action`/`--on-action` (amber, the main action only), `--danger`. Dark mode (dusk blue) is defined in `tokens.css`; every new colour needs a dark value.
+
+Shape: `--radius` 14px (pictures, inputs), `--radius-panel` 28px, `--radius-dialog` 22px, `--radius-pill` for everything button-like. `--gap` 6px between pictures, `--edge` 12px between panels and the window.
+
+Type: Inter variable with optical size. Titles weight 600, letter-spacing -0.02em, tight line height; the page title is large (`.title`, up to 3.4rem; upload page up to 4.6rem). Body 17px/1.6. Second tone of a headline: `color-mix(--text 65%)` (contrast 4.5:1 is the floor).
+
+## Components
+
+- **Header**: site name left (`.site-name`), account right. Its left edge is the left edge of the content below. On full-window pages (picture page) the header takes the panels' edge (`--edge`).
+- **Pill** (`.pill`, `.back`): outline, leads somewhere (back, album, person). The back pill names where the person came from, not where the picture belongs.
+- **Button** (`.button`, `.button.block`): amber, one per page, full width on the upload page. **Danger** (`.danger`): outline in red, never filled.
+- **Panel** (`.panel`): white, very round, on the light grey ground; used for the picture page. Content pages stay white.
+- **Rows** (`.rows`): pictures in their own proportions, justified rows like a photo stream; `--r` is width / height.
+- **Facts** (`.facts`): label left, value right, first lines of both on one baseline. Values that lead somewhere are pills.
+- **Inline editing** (`textarea.edit`): sits exactly where plain text would (its frame hangs outside the column) and shows the frame only on hover and focus; auto-growing; saves on change; Return ends the field.
+- **Dialog** (`dialog.confirm`): one style. Text centered, the answer that goes on is the big amber button on top (`Ja, entfernen`), the way out is a quiet text button below (`Nein`). In the DOM: cancel first, ok second. No native confirm/alert.
+- **Skeletons**: while something loads, show grey pulsing shapes in its place (`.skeleton`, `.line`, `.rows li::before`), never a spinner. Counts are remembered from the last visit.
+
+## Layout rules
+
+- Labels are top-aligned in forms; in label/value rows the first lines share a baseline.
+- Whitespace: sections 1.2–1.6rem apart, panels `--edge` apart; check the rhythm at 390, 800 and 1600 px.
+- Mobile first: nothing sticks out sideways, tap targets at least 32px high, full-width actions.
+- Keyboard and mouse both complete every action alone. Focus is always visible.
+
+## Before reporting a UI change
+
+1. Run `style/check.js` on every changed page at 390, 800 and 1600 px (`eval(localStorage.styleCheck)` after pasting it once, or paste it into the console). It measures overflow, cut-off text, baselines, header edge, tap targets, contrast and pill shapes and control heights. An empty list is the floor, not the goal.
+2. Look at screenshots at the same widths, including the loading state (skeleton) and the empty state.
+3. Open every dialog and popup that the change touches.
