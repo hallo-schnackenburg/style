@@ -15,3 +15,5 @@ Shared look of the Schnackenburg apps. Rules and decisions: `STYLE.md`. Visual r
 ## Favicons
 
 `icons/<app>.svg` for the site, `icons/<app>-dev.svg` for test deployments (the apps pick it when `NOINDEX=1`). The 180 px PNGs next to them (home screen, browsers without SVG icons) are made of the SVGs with resvg: `npm i @resvg/resvg-js`, then render each SVG with `fitTo: { mode: 'width', value: 180 }`. Run `bin/sync` in the apps after a change.
+
+The sign-in service has no assets folder: `icons/generate.rb` also writes its two icons into `id/src/icons.ts` (the Worker sends them at `/icon.svg`, grey unless `ENVIRONMENT` is `production`). `id` has no PNG.
