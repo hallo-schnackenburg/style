@@ -4,8 +4,14 @@ Shared look of the Schnackenburg apps. Rules and decisions: `STYLE.md`. Visual r
 
     bin/serve                            serves this folder on :4010
     bin/sync ../photos/assets/shared     copy tokens, components and fonts into an app
+    bin/sync --icons-only <dir>          only the favicons (for an app with a style of its own)
+    icons/                               favicons of the apps, green (site) and grey (`-dev`, test deployments); `ruby icons/generate.rb` writes the SVGs
     check.js                             `styleCheck()` / `styleCheckPages(urls)` measure pages in the browser (see STYLE.md)
 
 ## Workers that send their own pages
 
 `bin/inline ../id/src/shared-style.ts` writes tokens and components as a TypeScript string (without the font file). Run it after every change to `style/`, like `bin/sync`.
+
+## Favicons
+
+`icons/<app>.svg` for the site, `icons/<app>-dev.svg` for test deployments (the apps pick it when `NOINDEX=1`). The 180 px PNGs next to them (home screen, browsers without SVG icons) are made of the SVGs with resvg: `npm i @resvg/resvg-js`, then render each SVG with `fitTo: { mode: 'width', value: 180 }`. Run `bin/sync` in the apps after a change.

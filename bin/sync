@@ -1,9 +1,16 @@
 #!/usr/bin/env bash
-# Copies the shared style (tokens, components, fonts) into a consumer: `bin/sync ../photos/assets/shared`
+# Copies the shared style (tokens, components, fonts, icons) into a consumer: `bin/sync ../photos/assets/shared`.
+# `bin/sync --icons-only <target>` copies only the favicons (for an app that has its own style so far).
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
-target="${1:?usage: bin/sync <target directory>}"
-mkdir -p "$target/fonts"
-cp "$here/tokens.css" "$here/components.css" "$target/"
-cp "$here"/fonts/* "$target/fonts/"
+icons_only=0
+if [ "${1:-}" = "--icons-only" ]; then icons_only=1; shift; fi
+target="${1:?usage: bin/sync [--icons-only] <target directory>}"
+mkdir -p "$target/icons"
+cp "$here"/icons/*.svg "$here"/icons/*.png "$target/icons/"
+if [ "$icons_only" = 0 ]; then
+  mkdir -p "$target/fonts"
+  cp "$here/tokens.css" "$here/components.css" "$target/"
+  cp "$here"/fonts/* "$target/fonts/"
+fi
 echo "style copied to $target"
