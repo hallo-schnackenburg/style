@@ -18,6 +18,9 @@
     .swatch i { display: block; height: 3.2rem; margin-bottom: 0.4rem; border: 1px solid var(--line); border-radius: var(--radius); }
     .swatch code { color: var(--muted); }
     .scale > * { margin: 0; }
+    .edge-cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: 1.2rem; align-items: start; }
+    .narrow { max-width: 20rem; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); }
+    .narrow > :first-child { margin-top: 0; }
     .shapes i { display: inline-block; width: 4.5rem; height: 3rem; border: 1px solid var(--line); background: var(--tile); }
     main.wrap { padding-bottom: 3rem; }
   </style>
@@ -108,11 +111,49 @@
       <div class="row shapes"><i style="border-radius:var(--radius)"></i><i style="border-radius:var(--radius-panel)"></i><i style="border-radius:var(--radius-dialog)"></i><i style="border-radius:var(--radius-pill)"></i></div>
       <p class="meta" style="margin-top:0.6rem">Bild · Panel · Dialog · Pille</p>
     </section>
+    <section class="panel">
+      <h2>Grenzfälle</h2>
+      <p class="meta" style="margin-bottom:1rem">Dieselben Bausteine in einer schmalen Spalte (20rem) mit extremen Inhalten: sehr lang, ohne Leerzeichen, leer, viele.</p>
+      <div class="edge-cases">
+        <div class="narrow">
+          <p><a class="button block" href="#">Fotos zum Lichterfest der Adventslichter Schnackenburg hinzufügen</a></p>
+          <p><a class="pill" href="#">Lichterfest der Adventslichter Schnackenburg mit Adventsmarkt 2026</a></p>
+          <p><a class="back" href="#">← Lichterfest der Adventslichter Schnackenburg mit Adventsmarkt</a></p>
+          <p><button class="danger" type="button">Foto endgültig und für alle sichtbar löschen</button></p>
+        </div>
+        <div class="narrow">
+          <dl class="facts" style="margin-top:0;border:0;padding:0">
+            <dt>Album</dt><dd><a class="pill" href="#">Lichterfest der Adventslichter Schnackenburg 2026</a></dd>
+            <dt>Link</dt><dd>https://schnackenburg.de/fotos/lichterfest/ein-sehr-langer-dateiname-ohne-leerzeichen-und-mit-vielen-zeichen.jpg</dd>
+            <dt>Orte</dt><dd><a class="pill" href="#">Markt</a><a class="pill" href="#">Kirche</a><a class="pill" href="#">Elbdeich</a><a class="pill" href="#">Hafen</a><a class="pill" href="#">Rathaus</a></dd>
+            <dt>Lizenz</dt><dd></dd>
+          </dl>
+        </div>
+        <div class="narrow">
+          <textarea class="edit" rows="3">Weihnachtsmarkt Schnackenburg mit Glühweinstand, Bratwurst, Lichterkette und vielen Besucherinnen und Besuchern am Marktplatz</textarea>
+          <textarea class="edit" rows="2">Donaudampfschifffahrtsgesellschaftskapitänsmützenabzeichenhersteller</textarea>
+          <p class="status error">Das Foto konnte nicht gespeichert werden, weil die Verbindung zum Server unterbrochen wurde.</p>
+          <p class="subtitle">Noch keine Fotos.</p>
+        </div>
+        <div class="narrow">
+          <p><input class="field" type="text" placeholder="Ein sehr langer Platzhalter, der nicht in das Feld passt"></p>
+          <div class="digits"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"></div>
+          <p style="margin-top:1rem"><button class="pill" type="button" id="ask-long" style="background:none;font:inherit;cursor:pointer">Lange Rückfrage</button></p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <dialog class="confirm" id="dialog">
     <form method="dialog">
       <p>Foto entfernen?</p>
+      <div class="dialog-actions"><button value="cancel">Nein</button><button value="ok" autofocus>Ja, entfernen</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="confirm" id="dialog-long">
+    <form method="dialog">
+      <p>Soll das Foto „Weihnachtsmarkt Schnackenburg mit Glühweinstand und Lichterkette“ aus dem Album „Lichterfest der Adventslichter Schnackenburg 2026“ wirklich entfernt werden?</p>
       <div class="dialog-actions"><button value="cancel">Nein</button><button value="ok" autofocus>Ja, entfernen</button></div>
     </form>
   </dialog>
@@ -129,6 +170,7 @@
     }
     const dialog = document.getElementById('dialog')
     document.getElementById('ask').addEventListener('click', () => dialog.showModal())
+    document.getElementById('ask-long').addEventListener('click', () => document.getElementById('dialog-long').showModal())
   </script>
 </body>
 </html>

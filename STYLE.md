@@ -16,7 +16,7 @@ Consumers get a copy: `style/bin/sync <app>/assets/shared`, imported by the app'
 
 Use the variables, never literal values. Colours: `--text`, `--muted`, `--line`, `--bg`, `--ground` (light grey behind white panels), `--surface` (panels, dialogs), `--tile` (skeletons), `--accent` (links), `--action`/`--on-action` (amber, the main action only), `--danger`. Dark mode (dusk blue) is defined in `tokens.css`; every new colour needs a dark value.
 
-Shape: `--radius` 14px (pictures, inputs), `--radius-panel` 28px, `--radius-dialog` 22px, `--radius-pill` for everything button-like. `--gap` 6px between pictures, `--edge` 12px between panels and the window.
+Shape: `--radius` 14px (pictures, inputs), `--radius-small` 10px (frames of text while it is edited), `--radius-panel` 28px, `--radius-dialog` 22px, `--radius-pill` for everything button-like. `--gap` 6px between pictures, `--edge` 12px between panels and the window.
 
 Type: Inter variable with optical size. Titles weight 600, letter-spacing -0.02em, tight line height; the page title is large (`.title`, up to 3.4rem; upload page up to 4.6rem). Body 17px/1.6. Second tone of a headline: `color-mix(--text 65%)` (contrast 4.5:1 is the floor).
 
@@ -42,8 +42,11 @@ Type: Inter variable with optical size. Titles weight 600, letter-spacing -0.02e
 
 ## Before reporting a UI change
 
-1. Run `style/check.js` on every changed page at 390, 800 and 1600 px (`eval(localStorage.styleCheck)` after pasting it once, or paste it into the console). It measures overflow, cut-off text, baselines, header edge, tap targets, contrast and pill shapes and control heights. An empty list is the floor, not the goal.
+1. Measure: load `style/check.js` on the page (`http://localhost:4001/__style/check.js` from the dev server of `photos`, or paste it) and run `await styleCheckPages([...urls])`. Every page is loaded fresh in a frame of 390, 800 and 1600 px and measured; an empty result is the floor, not the goal. Rules: `overflow`, `cut-off`, `baseline`, `edge`, `tap-target`, `contrast`, `shape`, `size`, `layout-shift`, `off-token-colour`, `off-token-radius`, `type-scale`, `label-top`.
+   - Layout shifts only show in a visible window and on a fresh load: after changing the width of the window, reload before measuring.
+   - Pages of another origin (the sign-in service has a CSP) are measured from a dump of their HTML on the dev server of `photos`.
 2. Look at screenshots at the same widths, including the loading state (skeleton) and the empty state.
 3. Open every dialog and popup that the change touches.
+4. A new or changed component goes into `index.html` (the style guide), with its extreme cases in the section "Grenzfälle": very long text, text without spaces, empty, many. The guide is at http://localhost:4001/__style/ (dev server of `photos`) or `style/bin/serve` (:4010).
 
 - **Text field** (`input.field`): large size like `.button.block`, pill-shaped, a frame in the same grey as the pill's.
