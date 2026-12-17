@@ -1,3 +1,5 @@
+> Superseded step by step by `DESIGN.md` (tokens, sizes, page header). Where they disagree, `DESIGN.md` wins.
+
 # Style of the Schnackenburg apps
 
 One look for everything people see: photos, me, id, later the editor. The look lives in this folder: `tokens.css` (colour, type, shape), `components.css` (header, pills, buttons, panels, rows, facts, dialog, skeletons) and `fonts/`. `index.html` is the visual reference (`style/bin/serve`, then http://localhost:4010).

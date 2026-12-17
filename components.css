@@ -6,23 +6,24 @@
 /* --- page header: the top group (site name, the back link directly below), then the title with its meta line, then the content. Small gaps connect, large gaps separate --- */
 .page-head { display: flex; flex-direction: column; gap: var(--space-2); }
 .page-head__top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); }
-.site-name { font: 650 17px/1.2 var(--font-head); letter-spacing: -0.02em; color: var(--foreground); text-decoration: none; }
-.account { display: flex; gap: var(--space-4); align-items: baseline; font-size: 15px; }
+.site-name { font: 600 16px/1.2 var(--font-head); letter-spacing: -0.02em; color: var(--foreground); text-decoration: none; }
+.account { display: flex; gap: var(--space-4); align-items: baseline; font-size: 14px; }
 .account a, .account button { font: inherit; padding: 7px 0; margin: -7px 0; border: 0; background: none; color: var(--muted); text-decoration: none; cursor: pointer; }
 .account a:hover, .account button:hover { color: var(--foreground); }
 /* back: a plain link, the arrow "←" first; the padding enlarges the target to 32px without moving the text */
-.back { display: inline-flex; align-self: flex-start; padding: 7px 0; margin: -7px 0; color: var(--muted); font: 400 15px/1.2 var(--font-body); text-decoration: none; }
+.back { display: inline-flex; align-self: flex-start; padding: 7px 0; margin: -7px 0; color: var(--muted); font: 400 14px/1.2 var(--font-body); text-decoration: none; }
 @media (hover: hover) { .back:hover { color: var(--foreground); text-decoration: underline; } }
+.page-head.wrap { padding-top: var(--space-5); }
 .page-title { margin-top: var(--space-6); }
 .page-title h1 { margin: 0; }
-.page-title .meta { margin: var(--space-2) 0 0; }
+.page-title .meta, .page-title .subtitle { margin: var(--space-2) 0 0; }
 .page-body { margin-top: var(--space-6); }
 
 /* --- type --- */
 h1 { font: 600 32px/1.2 var(--font-head); letter-spacing: -0.02em; }
 .title { margin: 1.6rem 0 0.3rem; font-size: clamp(2.2rem, 7vw, 3.4rem); font-weight: 600; line-height: 1; letter-spacing: -0.02em; }
-.subtitle { margin: 0 0 1.2rem; color: var(--muted); font-size: 15px; line-height: 1.2; }
-.meta { color: var(--muted); font-size: 15px; line-height: 1.3; margin: 0; }
+.subtitle { margin: 0 0 1.2rem; color: var(--muted); font-size: 14px; line-height: 1.2; }
+.meta { color: var(--muted); font-size: 14px; line-height: 1.3; margin: 0; }
 .meta a { color: inherit; }
 .status { min-height: 1.5rem; margin: 0.4rem 0; color: var(--muted); }
 .status.error { color: var(--danger); }
@@ -32,6 +33,7 @@ h1 { font: 600 32px/1.2 var(--font-head); letter-spacing: -0.02em; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--control-md); padding: var(--space-2) var(--space-4); border: 1px solid transparent; border-radius: var(--radius-pill); background: var(--accent); color: var(--accent-foreground); font: 600 14px/1.2 var(--font-body); text-decoration: none; cursor: pointer; transition: transform 0.12s ease, filter 0.12s ease; }
 .button--sm { min-height: var(--control-sm); padding-inline: var(--space-3); }
 .button--lg { min-height: var(--control-lg); font-size: 16px; }
+.button--xl { min-height: var(--control-xl); font-size: 16px; }
 .button--block { display: flex; width: 100%; }
 .button--secondary { background: var(--default); color: var(--foreground); font-weight: 500; }
 .button--outline { background: transparent; border-color: color-mix(in srgb, var(--foreground) 25%, transparent); color: var(--foreground); font-weight: 500; }
@@ -45,7 +47,7 @@ h1 { font: 600 32px/1.2 var(--font-head); letter-spacing: -0.02em; }
 .button:active { transform: scale(0.98); filter: brightness(0.95); }
 
 /* --- chip: a small label, a link when it leads somewhere (album, person) --- */
-.chip { display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--space-3); border-radius: var(--radius-pill); background: var(--default); color: var(--foreground); font: 500 13px/1 var(--font-body); text-decoration: none; }
+.chip { display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--space-3); border-radius: var(--radius-pill); background: var(--default); color: var(--foreground); font: 500 14px/1 var(--font-body); text-decoration: none; }
 a.chip:hover { background: color-mix(in srgb, var(--foreground) 12%, var(--default)); }
 
 /* --- panels: white, very round, on the light grey ground --- */
@@ -58,7 +60,7 @@ a.chip:hover { background: color-mix(in srgb, var(--foreground) 12%, var(--defau
 @media (prefers-reduced-motion: reduce) { .skeleton, .line, .rows li::before { animation: none; opacity: 0.7; } }
 
 /* --- rows of pictures: as wide as the page, every picture in its own proportions (--r = width / height). --row-height is the height the rows aim at; assets/rows.js sizes the pictures (layout.js), and this style alone is what shows without it --- */
-.rows { --row-height: 13rem; list-style: none; margin: 1.2rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--gap); }
+.rows { --row-height: 13rem; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--gap); }
 .rows li { position: relative; flex-grow: calc(var(--r) * 100); flex-basis: calc(var(--r) * 13rem); min-width: 0; }
 .rows li::before { content: ''; position: absolute; inset: 0; border-radius: var(--radius-picture); background: var(--default); animation: pulse 1.4s ease-in-out infinite; }
 .rows li > * { position: relative; }
@@ -74,28 +76,25 @@ a.chip:hover { background: color-mix(in srgb, var(--foreground) 12%, var(--defau
 .rows[data-justified]::after { display: none; }
 
 /* --- facts: label left, value right, the first lines of both on one baseline; the one line that separates two areas --- */
-.facts { display: grid; align-items: baseline; grid-template-columns: max-content minmax(0, 1fr); gap: 0.35rem 1.2rem; margin: 1.6rem 0 0; padding-top: 1.1rem; border-top: 1px solid var(--border); font-size: 15px; }
+.facts { display: grid; align-items: baseline; grid-template-columns: max-content minmax(0, 1fr); gap: 0.35rem 1.2rem; margin: 1.6rem 0 0; padding-top: 1.1rem; border-top: 1px solid var(--border); font-size: 14px; }
 .facts dt { color: var(--muted); }
 .facts dd { margin: 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; overflow-wrap: anywhere; }
 
 /* --- inline editing: text that sits exactly where the plain text would, and gets its frame only when touched (the frame hangs outside the text column) --- */
-textarea.edit { display: block; width: calc(100% + 1.2rem); margin: 0 -0.6rem 0.6rem; padding: 0.3rem calc(0.6rem - 1px); border: 1px solid transparent; border-radius: var(--radius-xl); background: transparent; color: inherit; font: inherit; resize: none; overflow: hidden; }
+textarea.edit { display: block; width: calc(100% + 1.2rem); margin: 0 -0.6rem 0.6rem; padding: 0.3rem calc(0.6rem - 1px); border: 1px solid transparent; border-radius: var(--radius-lg); background: transparent; color: inherit; font: inherit; resize: none; overflow: hidden; }
 textarea.edit:hover, textarea.edit:focus, .editing textarea.edit { border-color: var(--border); background: var(--surface); outline: none; }
-select.edit { width: 100%; max-width: 100%; min-height: var(--field-height); padding: 0 0.6rem; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface); color: inherit; font: inherit; }
+select.edit { width: 100%; max-width: 100%; min-height: var(--field-height); padding: 0 0.6rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: inherit; font: inherit; }
 
-/* --- text field: a rounded rectangle, never a pill. Primary: white with a shadow, on the ground. Secondary: filled, on a surface --- */
-.label { display: block; margin-bottom: var(--space-2); font: 500 15px/1.2 var(--font-body); }
-.field { display: block; width: 100%; min-height: var(--field-height); padding: 0 var(--space-3); border: 1px solid var(--field-border); border-radius: var(--radius-xl); background: var(--surface); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); color: inherit; font: inherit; font-size: 16px; }
-@media (min-width: 640px) { .field { font-size: 14px; } }
-.field--secondary { background: var(--default); box-shadow: none; }
+/* --- text field: white, a rounded rectangle (never a pill) with a quiet border; 16px, so phones do not zoom --- */
+.label { display: block; margin-bottom: var(--space-2); color: var(--foreground); font: 500 14px/1.2 var(--font-body); }
+.field { display: block; width: 100%; min-height: var(--field-height); padding: 0 var(--space-3); border: 1px solid var(--field-border); border-radius: var(--radius-lg); background: var(--surface); color: inherit; font: inherit; font-size: 16px; }
 .field::placeholder { color: var(--muted); }
-.field:focus { outline: none; border-color: var(--foreground); }
+.field:focus, .digits input:focus { outline: none; border-color: var(--focus); }
 .field[aria-invalid='true'] { border-color: var(--danger); }
 
 /* --- a code of single digits: one box each, the large size --- */
 .digits { display: flex; gap: var(--space-2); }
-.digits input { flex: 1; width: 0; min-width: 0; min-height: var(--control-lg); padding: 0; border: 1px solid var(--field-border); border-radius: var(--radius-xl); background: var(--default); color: inherit; font: inherit; font-size: 22px; text-align: center; }
-.digits input:focus { outline: none; border-color: var(--foreground); }
+.digits input { flex: 1; width: 0; min-width: 0; min-height: var(--control-xl); padding: 0; border: 1px solid var(--field-border); border-radius: var(--radius-lg); background: var(--surface); color: inherit; font: inherit; font-size: 32px; text-align: center; }
 
 /* --- tabs: a grey capsule of pill tabs, the selected one white. The state is held by radio inputs (hidden, still reachable by keyboard), so no script is needed. Inputs, .tablist and the panels (.way) are siblings; the panels share one cell, so the height does not change. Up to four tabs --- */
 .tabs { display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -115,7 +114,7 @@ select.edit { width: 100%; max-width: 100%; min-height: var(--field-height); pad
 /* --- dialog: one style everywhere. The answer that goes on is the large button on top, the way out a quiet one below it --- */
 dialog.confirm { width: min(23rem, calc(100vw - 2rem)); max-width: none; padding: var(--space-6) var(--space-5) var(--space-4); border: 0; border-radius: var(--radius-3xl); background: var(--surface); font: inherit; color: inherit; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25); }
 dialog.confirm::backdrop { background: rgba(0, 0, 0, 0.35); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-dialog.confirm p { margin: 0 0 var(--space-5); font-size: 17px; line-height: 1.4; text-align: center; text-wrap: balance; }
+dialog.confirm p { margin: 0 0 var(--space-5); font-size: 16px; line-height: 1.4; text-align: center; text-wrap: balance; }
 .dialog-actions { display: flex; flex-direction: column-reverse; align-items: stretch; gap: var(--space-2); }
 .dialog-actions button { display: flex; align-items: center; justify-content: center; min-height: var(--control-lg); padding: var(--space-2) var(--space-4); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted); font: 500 16px/1.2 var(--font-body); cursor: pointer; }
 .dialog-actions button[value='ok'] { background: var(--accent); color: var(--accent-foreground); font-weight: 600; }

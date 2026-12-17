@@ -5,31 +5,34 @@
 
 :root {
   /* primitives */
-  --ink-900: #1c1f22;
-  --gray-600: #5f6870;
-  --gray-200: #dde2e6;
-  --gray-150: #ececea;
-  --gray-100: #f4f4f2;
-  --green-500: #94b539;   /* the colours of the town's logo: green, brick (primitive only), navy, slate */
+  --zinc-900: #18181b;
+  --zinc-300: #b9b9c0;
+  --zinc-500: #6b6b73;
+  --zinc-200: #e4e4e7;
+  --zinc-150: #ebebec;
+  --zinc-100: #f5f5f5;
+  --amber-300: #ffc629;   /* the amber of the lanterns */
+  --green-500: #94b539;   /* the colours of the town's logo: green, brick, navy, slate (green, brick and slate are primitives only) */
   --brick-500: #c36640;
   --navy-700: #30365c;
   --slate-500: #566082;
   --red-600: #b14434;     /* the red of the town's website */
 
   /* semantic */
-  --background: var(--gray-100);   /* the page ground */
+  --background: var(--zinc-100);   /* the page ground */
   --surface: #fff;                 /* cards, dialogs, fields on the ground */
-  --foreground: var(--ink-900);
-  --muted: var(--gray-600);
-  --border: var(--gray-200);
-  --default: var(--gray-150);      /* secondary buttons, filled fields, tab track, skeletons */
-  --accent: var(--green-500);      /* the primary action, nothing else */
-  --accent-foreground: #121a04;
+  --foreground: var(--zinc-900);
+  --muted: var(--zinc-500);
+  --border: var(--zinc-200);
+  --default: var(--zinc-150);     /* secondary buttons, filled fields, tab track, skeletons */
+  --accent: var(--amber-300);      /* the primary action, nothing else */
+  --accent-foreground: var(--zinc-900);
   --danger: var(--red-600);
   --danger-foreground: #fff;
   --danger-soft: #f6e9e7;
-  --link: var(--navy-700);
-  --field-border: color-mix(in srgb, var(--foreground) 40%, #fff);
+  --link: var(--foreground);
+  --focus: var(--zinc-300);
+  --field-border: var(--zinc-150);
 
   /* type */
   --font-body: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -38,8 +41,8 @@
   /* shape: HeroUI radius scale, base 8 */
   --radius-sm: 4px;
   --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;       /* fields */
+  --radius-lg: 8px;        /* fields */
+  --radius-xl: 12px;
   --radius-2xl: 16px;
   --radius-3xl: 24px;      /* cards, panels, dialogs */
   --radius-pill: 999px;    /* buttons, tabs, chips */
@@ -61,6 +64,7 @@
   --control-sm: 36px;
   --control-md: 40px;
   --control-lg: 44px;
+  --control-xl: 56px;      /* the main action of a form: a size of our own */
   --field-height: 40px;
 
   color-scheme: light;
@@ -73,7 +77,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; font: 17px/1.6 var(--font-body); color: var(--foreground); background: var(--background); }
+body { margin: 0; font: 16px/1.5 var(--font-body); color: var(--foreground); background: var(--background); }
 [hidden] { display: none !important; }
 a { color: var(--link); text-underline-offset: 0.15em; }
 img { max-width: 100%; height: auto; display: block; }

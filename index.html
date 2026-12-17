@@ -9,32 +9,30 @@
   <link rel="stylesheet" href="components.css">
   <style>
     /* the page of the guide itself */
-    body { background: var(--ground); }
+    body { background: var(--background); padding: var(--edge) 1.25rem 3rem; }
+    main { max-width: var(--wrap); margin: 0 auto; }
     section { margin: 0 0 var(--edge); }
-    section > h2 { margin: 0 0 1rem; font: 600 1.15rem var(--font-head); letter-spacing: -0.01em; }
+    section > h2 { margin: 0 0 1rem; font: 600 20px var(--font-head); letter-spacing: -0.01em; }
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
     .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 0.8rem; }
     .swatch { font-size: 0.85rem; }
-    .swatch i { display: block; height: 3.2rem; margin-bottom: 0.4rem; border: 1px solid var(--line); border-radius: var(--radius); }
+    .swatch i { display: block; height: 3.2rem; margin-bottom: 0.4rem; border: 1px solid var(--border); border-radius: var(--radius-2xl); }
     .swatch code { color: var(--muted); }
     .scale > * { margin: 0; }
     .edge-cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: 1.2rem; align-items: start; }
-    .narrow { max-width: 20rem; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); }
+    .narrow { max-width: 20rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-2xl); }
     .narrow > :first-child { margin-top: 0; }
-    .shapes i { display: inline-block; width: 4.5rem; height: 3rem; border: 1px solid var(--line); background: var(--tile); }
-    main.wrap { padding-bottom: 3rem; }
+    .shapes i { display: inline-block; width: 4.5rem; height: 3rem; border: 1px solid var(--border); background: var(--default); }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="wrap">
-      <a class="site-name" href="#">Schnackenburg Fotos</a>
-      <nav class="account"><a href="#">Meine Fotos</a><button type="button">Abmelden</button></nav>
-    </div>
-  </header>
-  <main class="wrap">
-    <h1 class="title">Style</h1>
-    <p class="subtitle">Tokens und Komponenten, geteilt von allen Apps</p>
+  <main>
+    <header class="page-head">
+      <div class="page-head__top"><a class="site-name" href="#">Schnackenburg</a><nav class="account"><a href="#">Meine Fotos</a><button type="button">Abmelden</button></nav></div>
+      <a class="back" href="#">← Zurück</a>
+    </header>
+    <div class="page-title"><h1>Style</h1><p class="meta">Tokens und Komponenten, geteilt von allen Apps</p></div>
+    <div class="page-body">
 
     <section class="panel">
       <h2>Farben</h2>
@@ -53,21 +51,40 @@
     </section>
 
     <section class="panel">
-      <h2>Aktionen</h2>
+      <h2>Buttons</h2>
       <div class="row">
-        <a class="button" href="#">Fotos hinzufügen</a>
-        <a class="pill" href="#">Lichterfest</a>
-        <a class="back" href="#">← Meine Fotos</a>
-        <button class="danger" type="button">Foto löschen</button>
+        <a class="button" href="#">primary</a>
+        <a class="button button--secondary" href="#">secondary</a>
+        <a class="button button--outline" href="#">outline</a>
+        <a class="button button--ghost" href="#">ghost</a>
+        <button class="button button--danger-soft" type="button">danger-soft</button>
+        <button class="button button--danger" type="button">danger</button>
       </div>
-      <p style="margin-top:1rem"><a class="button block" href="#">Fotos hinzufügen</a></p>
+      <div class="row" style="margin-top:1rem">
+        <a class="button button--sm" href="#">sm</a>
+        <a class="button" href="#">md</a>
+        <a class="button button--lg" href="#">lg</a>
+        <a class="button button--xl" href="#">xl</a>
+        <span class="chip">Chip</span>
+        <a class="chip" href="#">Chip als Link</a>
+      </div>
+      <p style="margin-top:1rem"><a class="button button--xl button--block" href="#">Fotos hinzufügen</a></p>
+    </section>
+
+    <section class="panel">
+      <h2>Felder und Tabs</h2>
+      <div style="max-width:24rem"><label><span class="label">Neue Person</span><input class="field" placeholder="Name"></label><p class="status error" style="margin:var(--space-2) 0 0">Ungültige Adresse</p></div>
+      <div class="tabs" style="margin-top:1rem">
+        <input type="radio" name="g" id="g1" checked><input type="radio" name="g" id="g2"><input type="radio" name="g" id="g3">
+        <div class="tablist"><label for="g1">QR-Code</label><label for="g2">WhatsApp</label><label for="g3">Link</label></div>
+      </div>
     </section>
 
     <section class="panel">
       <h2>Fakten</h2>
       <dl class="facts" style="margin-top:0;border:0;padding:0">
-        <dt>Album</dt><dd><a class="pill" href="#">Lichterfest</a></dd>
-        <dt>Foto</dt><dd><a class="pill" href="#">sven-fuchs</a></dd>
+        <dt>Album</dt><dd><a class="chip" href="#">Lichterfest</a></dd>
+        <dt>Foto</dt><dd><a class="chip" href="#">sven-fuchs</a></dd>
         <dt>Lizenz</dt><dd>Alle Rechte vorbehalten</dd>
       </dl>
     </section>
@@ -103,29 +120,29 @@
 
     <section class="panel">
       <h2>Rückfrage</h2>
-      <button class="pill" type="button" id="ask" style="background:none;font:inherit;cursor:pointer">Foto entfernen</button>
+      <button class="button button--danger-soft" type="button" id="ask">Foto entfernen</button>
     </section>
 
     <section class="panel">
       <h2>Form</h2>
-      <div class="row shapes"><i style="border-radius:var(--radius)"></i><i style="border-radius:var(--radius-panel)"></i><i style="border-radius:var(--radius-dialog)"></i><i style="border-radius:var(--radius-pill)"></i></div>
-      <p class="meta" style="margin-top:0.6rem">Bild · Panel · Dialog · Pille</p>
+      <div class="row shapes"><i style="border-radius:var(--radius-picture)"></i><i style="border-radius:var(--radius-xl)"></i><i style="border-radius:var(--radius-3xl)"></i><i style="border-radius:var(--radius-pill)"></i></div>
+      <p class="meta" style="margin-top:0.6rem">Bild · Feld · Panel und Dialog · Pille</p>
     </section>
     <section class="panel">
       <h2>Grenzfälle</h2>
       <p class="meta" style="margin-bottom:1rem">Dieselben Bausteine in einer schmalen Spalte (20rem) mit extremen Inhalten: sehr lang, ohne Leerzeichen, leer, viele.</p>
       <div class="edge-cases">
         <div class="narrow">
-          <p><a class="button block" href="#">Fotos zum Lichterfest der Adventslichter Schnackenburg hinzufügen</a></p>
-          <p><a class="pill" href="#">Lichterfest der Adventslichter Schnackenburg mit Adventsmarkt 2026</a></p>
+          <p><a class="button button--xl button--block" href="#">Fotos zum Lichterfest der Adventslichter Schnackenburg hinzufügen</a></p>
+          <p><a class="chip" href="#">Lichterfest der Adventslichter Schnackenburg mit Adventsmarkt 2026</a></p>
           <p><a class="back" href="#">← Lichterfest der Adventslichter Schnackenburg mit Adventsmarkt</a></p>
-          <p><button class="danger" type="button">Foto endgültig und für alle sichtbar löschen</button></p>
+          <p><button class="button button--danger-soft" type="button">Foto endgültig und für alle sichtbar löschen</button></p>
         </div>
         <div class="narrow">
           <dl class="facts" style="margin-top:0;border:0;padding:0">
-            <dt>Album</dt><dd><a class="pill" href="#">Lichterfest der Adventslichter Schnackenburg 2026</a></dd>
+            <dt>Album</dt><dd><a class="chip" href="#">Lichterfest der Adventslichter Schnackenburg 2026</a></dd>
             <dt>Link</dt><dd>https://schnackenburg.de/fotos/lichterfest/ein-sehr-langer-dateiname-ohne-leerzeichen-und-mit-vielen-zeichen.jpg</dd>
-            <dt>Orte</dt><dd><a class="pill" href="#">Markt</a><a class="pill" href="#">Kirche</a><a class="pill" href="#">Elbdeich</a><a class="pill" href="#">Hafen</a><a class="pill" href="#">Rathaus</a></dd>
+            <dt>Orte</dt><dd><a class="chip" href="#">Markt</a><a class="chip" href="#">Kirche</a><a class="chip" href="#">Elbdeich</a><a class="chip" href="#">Hafen</a><a class="chip" href="#">Rathaus</a></dd>
             <dt>Lizenz</dt><dd></dd>
           </dl>
         </div>
@@ -138,28 +155,29 @@
         <div class="narrow">
           <p><input class="field" type="text" placeholder="Ein sehr langer Platzhalter, der nicht in das Feld passt"></p>
           <div class="digits"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"></div>
-          <p style="margin-top:1rem"><button class="pill" type="button" id="ask-long" style="background:none;font:inherit;cursor:pointer">Lange Rückfrage</button></p>
+          <p style="margin-top:1rem"><button class="button button--outline" type="button" id="ask-long">Lange Rückfrage</button></p>
         </div>
       </div>
     </section>
+    </div>
   </main>
 
   <dialog class="confirm" id="dialog">
     <form method="dialog">
       <p>Foto entfernen?</p>
-      <div class="dialog-actions"><button value="cancel">Nein</button><button value="ok" autofocus>Ja, entfernen</button></div>
+      <div class="dialog-actions destructive"><button value="cancel">Nein</button><button value="ok" autofocus>Ja, entfernen</button></div>
     </form>
   </dialog>
 
   <dialog class="confirm" id="dialog-long">
     <form method="dialog">
       <p>Soll das Foto „Weihnachtsmarkt Schnackenburg mit Glühweinstand und Lichterkette“ aus dem Album „Lichterfest der Adventslichter Schnackenburg 2026“ wirklich entfernt werden?</p>
-      <div class="dialog-actions"><button value="cancel">Nein</button><button value="ok" autofocus>Ja, entfernen</button></div>
+      <div class="dialog-actions destructive"><button value="cancel">Nein</button><button value="ok" autofocus>Ja, entfernen</button></div>
     </form>
   </dialog>
 
   <script>
-    const names = ['text', 'muted', 'line', 'bg', 'ground', 'surface', 'tile', 'accent', 'action', 'danger']
+    const names = ['background', 'surface', 'foreground', 'muted', 'border', 'default', 'accent', 'accent-foreground', 'danger', 'danger-foreground', 'danger-soft', 'link']
     const swatches = document.getElementById('swatches')
     const styles = getComputedStyle(document.documentElement)
     for (const name of names) {

@@ -22,12 +22,14 @@ Three layers (Primer: primitives, then semantic, then component tokens). Names f
 
 | name | value | origin |
 |---|---|---|
-| ink-900 | #1c1f22 | own |
-| gray-600 | #5f6870 | own |
-| gray-200 | #dde2e6 | own |
-| gray-150 | #ececea | own |
-| gray-100 | #f4f4f2 | own |
-| green-500 | #94b539 | town logo |
+| zinc-900 | #18181b | HeroUI foreground |
+| zinc-300 | #b9b9c0 | focus border, 1.9:1 on white (chosen on purpose, quiet) |
+| zinc-500 | #6b6b73 | HeroUI muted, a little darker for 4.5:1 on the ground |
+| zinc-200 | #e4e4e7 | HeroUI border |
+| zinc-150 | #ebebec | HeroUI default and field border |
+| zinc-100 | #f5f5f5 | HeroUI background |
+| amber-300 | #ffc629 | the lanterns |
+| green-500 | #94b539 | town logo (primitive only) |
 | brick-500 | #c36640 | town logo (primitive only, not used by a semantic token) |
 | navy-700 | #30365c | town logo |
 | slate-500 | #566082 | town logo |
@@ -37,24 +39,26 @@ Three layers (Primer: primitives, then semantic, then component tokens). Names f
 
 | token | value | use |
 |---|---|---|
-| background | gray-100 | page ground |
+| background | zinc-100 | page ground |
 | surface | #fff | cards, dialogs, fields on the ground |
-| foreground | ink-900 | text |
-| muted | gray-600 | secondary text, meta |
-| border | gray-200 | frames of outline elements |
-| default | gray-150 | secondary buttons, filled fields on a surface, tab track |
-| accent / accent-foreground | green-500 / #121a04 | the primary action only |
+| foreground | zinc-900 | text |
+| muted | zinc-500 | secondary text, meta, placeholder |
+| border | zinc-200 | frames of outline elements |
+| default | zinc-150 | secondary buttons, tab track, skeletons |
+| accent / accent-foreground | amber-300 / zinc-900 | the primary action only |
 | danger / danger-foreground | red-600 / #fff | destructive action |
 | danger-soft | #f6e9e7 | destructive action outside a dialog |
-| link | navy-700 | links, always underlined |
+| link | foreground | links, always underlined |
+| focus | zinc-300 | focus border of fields |
+| field-border | zinc-150 | border of fields |
 
-Contrast (checked): accent-foreground on accent 7.6:1; danger-foreground on danger 5.6:1; danger on surface 5.6:1, on background 5.1:1. The accent fill against surface/background is only 2.1–2.4:1: the primary button is recognised by its text and size, not by the fill alone. Dark mode values are not derived yet.
+Contrast (checked): accent-foreground on accent 11.3:1; muted on surface 5.3:1, on background 4.8:1; focus on surface 1.9:1 (deliberately quiet); danger-foreground on danger 5.6:1; danger on surface 5.6:1, on background 5.1:1. The accent fill against surface/background is only about 1.6:1: the primary button is recognised by its text and size, not by the fill alone. Dark mode values are not derived yet.
 
-**Radius** (HeroUI, base 8): sm 4, md 6, lg 8, xl 12, 2xl 16, 3xl 24. Buttons, tabs, chips: pill. Fields: xl (12). Card and dialog: 3xl (24, HeroUI `card` and `modal`). Pictures and tiles keep `--radius` (14) until the board decides otherwise.
+**Radius** (HeroUI, base 8): sm 4, md 6, lg 8, xl 12, 2xl 16, 3xl 24. Buttons, tabs, chips: pill. Fields: lg (8). Card and dialog: 3xl (24, HeroUI `card` and `modal`). Pictures and tiles keep `--radius` (14) until the board decides otherwise.
 
 **Spacing** (HeroUI: unit 4): space-1…7 = 4, 8, 12, 16, 24, 32, 48.
 
-**Type**: Inter (variable, optical size). Scale 44 / 32 / 17 / 15 / 14 (concept board); page title 32/600 with tight tracking (-0.02em), body 17.
+**Type**: Inter (variable, optical size). Three sizes only, plus the display size of the photo title: 32 (page title, 600, tracking -0.02em), 16 (body, site name, fields, large buttons), 14 (back link, meta, labels, small and medium buttons, chips, facts). Weights 400, 500 (labels, buttons), 600 (titles, primary button, site name). A page that shows more than these three sizes is wrong. The display size 44 is for the photo title only.
 
 ## 3. Components (HeroUI sizes sm / md / lg)
 
@@ -66,13 +70,14 @@ Two value sets, switched at 768 px (HeroUI `md` breakpoint): touch (below) and d
 | Button, desktop | 32 | 36 | 40 |
 | Field | 40 touch, 36 desktop | | |
 | Tab | 32 | | |
+| Main action of a form | xl: 56 touch and desktop, text 16/600 | | |
 | Chip | 24 | | |
 
-Defaults: md. Main action of a form and the confirming button of a dialog: lg. Row actions, filters, the editor's toolbar: sm. Minimum target size 32.
+Defaults: md. Main action of a form: xl (a size of our own, 56, very large on purpose). Confirming button of a dialog: lg. Row actions, filters, the editor's toolbar: sm. Minimum target size 32.
 
 **Button variants** (HeroUI): primary (accent), secondary (default fill), outline (border), ghost (no frame, muted text), danger-soft (destructive outside a dialog), danger (filled, only in the confirming dialog). Our former "tertiary" is `ghost`, our former outline pill is `outline`. Text 14/500 (primary 600).
 
-**Fields** (HeroUI Input): rounded rectangle, radius 12, padding 12 horizontally, text 16 below 640 px and 14 from there (HeroUI `text-base sm:text-sm`; 16 prevents zoom on phones). Variant primary: white, border and soft shadow, on the ground. Variant secondary: `default` fill, no shadow, on a surface. Error: danger border and danger text below. Rule: actions are pills, inputs are rounded rectangles; a field is never a pill. *own*, from HeroUI.
+**Fields**: white, rounded rectangle of radius 8, a very light 1 px border (`field-border`, zinc-150), placeholder in `muted`, no fill, no shadow, text always 16 (phones do not zoom), height 40 touch and 36 desktop. Focus: one plain 1 px border in `focus` (zinc-300), no ring, no shadow. Labels are 14/500 in `foreground`. Error: danger border and danger text below. Rule: actions are pills, inputs are rounded rectangles; a field is never a pill. *own*, shape from HeroUI Input.
 
 **Tabs** (HeroUI segmented): grey capsule (`default`, radius 20, padding 4) holding 32-high pill tabs; the selected tab is a white pill with a light shadow.
 
@@ -99,9 +104,10 @@ Single documented exception: on full-window pages (photo view) the gap between t
 A change to a UI is checked against these before it is reported, at 390 px and at desktop width, with the pictures looked at, not only the code:
 
 - Header anatomy and gaps as in section 4; nothing between site name and back link.
-- Exactly one accent button in the view; its size is lg in forms.
+- Exactly one accent button in the view; its size is xl in forms.
+- Only the font sizes 32, 16, 14 (and 44 for the photo title).
 - Sizes only from the table; no custom heights.
-- Fields are rounded rectangles of radius 12; buttons and tabs are pills.
+- Fields are rounded rectangles of radius 8; buttons and tabs are pills.
 - Colours only from the semantic tokens; no literal hex values in components.
 - No divider lines between list rows.
 - No explanatory text; labels top-aligned; middots with a space on both sides.
