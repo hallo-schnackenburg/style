@@ -28,7 +28,7 @@
 <body>
   <main>
     <header class="page-head">
-      <div class="page-head__top"><a class="site-name" href="#">Schnackenburg</a><nav class="account"><a href="#">Meine Fotos</a><button type="button">Abmelden</button></nav></div>
+      <div class="page-head__top"><a class="site-name" href="#">Schnackenburg Style</a><nav class="account"><a href="#">Meine Fotos</a><button type="button">Abmelden</button></nav></div>
       <a class="back" href="#">← Zurück</a>
     </header>
     <div class="page-title"><h1>Style</h1><p class="meta">Tokens und Komponenten, geteilt von allen Apps</p></div>
@@ -36,17 +36,17 @@
 
     <section class="panel">
       <h2>Farben</h2>
+      <p class="meta" style="margin-bottom:var(--space-4)">Seiten mit Text und Bildern liegen auf Weiß (<code>surface</code>), Seiten mit Karten auf <code>background</code>.</p>
       <div class="swatches" id="swatches"></div>
     </section>
 
     <section class="panel">
       <h2>Schrift</h2>
       <div class="scale">
-        <p class="title">Lichterfest</p>
-        <p class="subtitle">Dezember 2026 · 4 Fotos</p>
-        <h1>Überschrift</h1>
-        <p>Fließtext in Inter, 17 px, Zeilenhöhe 1,6. Zwei Männer am Glühweinstand, der Markt war gut besucht.</p>
-        <p class="meta">Meta: Datum, Anzahl, Quelle</p>
+        <h1>Seitentitel, 32 px</h1>
+        <p>Text und Überschriften im Text, 16 px, Zeilenhöhe 1,5. Zwei Männer am Glühweinstand, der Markt war gut besucht.</p>
+        <p class="meta">Meta, Labels, Links in der Kopfzeile, 14 px</p>
+        <p class="meta" style="margin-top:var(--space-3)">Inter, nur diese drei Größen. Abstände 4 · 8 · 12 · 16 · 24 · 32 · 48.</p>
       </div>
     </section>
 
@@ -67,13 +67,28 @@
         <a class="button button--xl" href="#">xl</a>
         <span class="chip">Chip</span>
         <a class="chip" href="#">Chip als Link</a>
+        <a class="chip chip--accent" href="#">Chip hervorgehoben</a>
       </div>
       <p style="margin-top:1rem"><a class="button button--xl button--block" href="#">Fotos hinzufügen</a></p>
     </section>
 
     <section class="panel">
+      <h2>Fokus</h2>
+      <div class="row">
+        <a class="button button--secondary is-focus" href="#">Button</a>
+        <a class="is-focus" href="#">Link</a>
+        <a class="button button--outline" href="#">Tab ausprobieren</a>
+      </div>
+      <p class="meta" style="margin-top:0.6rem">Nur für die Tastatur · 2 px, gedämpft · Abstand 2 px</p>
+    </section>
+
+    <section class="panel">
       <h2>Felder und Tabs</h2>
-      <div style="max-width:24rem"><label><span class="label">Neue Person</span><input class="field" placeholder="Name"></label><p class="status error" style="margin:var(--space-2) 0 0">Ungültige Adresse</p></div>
+      <div style="max-width:24rem;display:grid;gap:var(--space-4)">
+        <label><span class="label">Ruhend</span><input class="field" placeholder="Name"></label>
+        <label><span class="label">Fokus</span><input class="field" value="Sven Fuchs" id="focus-demo"></label>
+        <label><span class="label">Fehler</span><input class="field" value="x" aria-invalid="true"><span class="status error" style="display:block;margin:var(--space-2) 0 0">Ungültiger Name</span></label>
+      </div>
       <div class="tabs" style="margin-top:1rem">
         <input type="radio" name="g" id="g1" checked><input type="radio" name="g" id="g2"><input type="radio" name="g" id="g3">
         <div class="tablist"><label for="g1">QR-Code</label><label for="g2">WhatsApp</label><label for="g3">Link</label></div>
@@ -177,7 +192,7 @@
   </dialog>
 
   <script>
-    const names = ['background', 'surface', 'foreground', 'muted', 'border', 'default', 'accent', 'accent-foreground', 'danger', 'danger-foreground', 'danger-soft', 'link']
+    const names = ['background', 'surface', 'foreground', 'muted', 'border', 'default', 'field-border', 'focus', 'accent', 'accent-foreground', 'danger', 'danger-foreground', 'danger-soft']
     const swatches = document.getElementById('swatches')
     const styles = getComputedStyle(document.documentElement)
     for (const name of names) {
@@ -186,6 +201,7 @@
       cell.innerHTML = `<i style="background:var(--${name})"></i>${name}<br><code>${styles.getPropertyValue('--' + name).trim()}</code>`
       swatches.append(cell)
     }
+    document.getElementById('focus-demo').focus({ preventScroll: true })
     const dialog = document.getElementById('dialog')
     document.getElementById('ask').addEventListener('click', () => dialog.showModal())
     document.getElementById('ask-long').addEventListener('click', () => document.getElementById('dialog-long').showModal())
