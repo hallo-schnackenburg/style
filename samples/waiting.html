@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warten im Editor</title>
+<meta name="claude:search" content="Eine visuelle Analyse, wie eine Web-App das Warten auf Server zeigt: Bestandsaufnahme der heutigen Spinner, grauen Dialoge und Vorgänge ohne Anzeige, dazu ein Konzept mit drei Arten des Wartens. Live-Animationen zeigen Vorher und Nachher, etwa beim Annehmen einer Fassung. Ähnlich einer UX-Fallstudie oder einem Design-Review zu Ladezuständen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f5f5f5,#111113);--surface:light-dark(#fff,#1b1b1f);--ink:light-dark(#18181b,#ececef);--muted:light-dark(#6b6b73,#9b9ba3);
+  --line:light-dark(#e4e4e7,#2c2c33);--wash:light-dark(#ebebec,#24242a);--amber:#ffc629;--amber-ink:#18181b;--red:light-dark(#b14434,#e0705f);--red-soft:light-dark(#f6e9e7,#3a1f1b);
+  --blue:light-dark(#2f5bd6,#7d9cff);--blue-wash:light-dark(#eaf0ff,#1f2740);--green:light-dark(#4f8a2a,#8fc45f);--navy:#30365c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 14px;letter-spacing:-.02em;font-weight:800}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;margin:0 0 8px;letter-spacing:-.01em}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:68ch}
+.muted{color:var(--muted)}
+.lead{font-size:18px;max-width:62ch}
+.hero{background:var(--navy);color:#f2f2f5}
+.hero .muted{color:#b9bcd4}
+.scroll{display:flex;gap:18px;overflow-x:auto;padding:4px 0 0;font-size:15px;white-space:nowrap}
+.scroll a{color:#dfe2f5}
+.figs{display:flex;flex-wrap:wrap;gap:12px 36px;margin:18px 0 26px}
+.fig b{display:block;font-size:40px;line-height:1;font-weight:800;color:var(--amber)}
+.fig span{font-size:14px;color:#c9cce0}
+/* the stage: two editor mock-ups side by side */
+.stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.side{background:#262b4a;border-radius:16px;padding:14px}
+.side h3{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#fff}
+.tag{font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px}
+.tag.bad{background:#5a2620;color:#ffd1c9}.tag.good{background:var(--amber);color:var(--amber-ink)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+button.play{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--amber);color:var(--amber-ink);cursor:pointer}
+button.play:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.clock{font-variant-numeric:tabular-nums;color:#dfe2f5;font-size:15px}
+/* an editor window */
+.app{position:relative;background:#f5f5f7;color:#18181b;border-radius:10px;overflow:hidden;font-size:13px;height:300px;display:grid;grid-template-rows:auto 1fr}
+.app .top{display:flex;align-items:center;gap:8px;padding:7px 10px;background:#fff;border-bottom:1px solid #e4e4e7;min-height:36px}
+.app .top b{font-size:13px}
+.act{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:#6b6b73;opacity:0;transition:opacity .2s}
+.act.on{opacity:1}
+.cols{display:grid;grid-template-columns:1fr 1.15fr;gap:8px;padding:8px}
+.pane{background:#fff;border:1px solid #e4e4e7;border-radius:8px;padding:8px;overflow:hidden}
+.tree div{padding:3px 6px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tree .sk{height:12px;margin:7px 6px;border-radius:4px;background:#ebebec;animation:pulse 1.4s ease-in-out infinite}
+.card{position:relative;border:1px solid #2f5bd6;border-radius:7px;overflow:hidden;transition:opacity .3s,transform .3s}
+.card .hd{background:#eaf0ff;padding:7px 8px}
+.card .hd b{display:block;font-size:13px}
+.card .rows div{padding:4px 8px;border-top:1px solid #eef}
+.card .btns{display:flex;gap:6px;padding:7px 8px;border-top:1px solid #e4e4e7}
+.b{font:500 12px Inter,sans-serif;padding:4px 10px;border-radius:6px;border:1px solid #d4d4d8;background:#fff;color:#18181b;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.b.pri{background:#2f5bd6;border-color:#2f5bd6;color:#fff}
+.b.off{opacity:.5}
+.card.gone{opacity:0;transform:translateY(-6px)}
+.bar{position:absolute;left:0;right:0;top:0;height:3px;overflow:hidden;opacity:0;transition:opacity .2s}
+.bar.on{opacity:1}
+.bar::after{content:"";position:absolute;top:0;bottom:0;width:35%;background:#2f5bd6;border-radius:2px;animation:slide 1.2s ease-in-out infinite}
+.spin{width:11px;height:11px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:rot .7s linear infinite;flex:none}
+.done{color:#4f8a2a;font-weight:600}
+.err{color:#b14434}
+/* the blocking dialog of today */
+.veil{position:absolute;inset:0;background:rgba(24,24,27,.35);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.veil.on{opacity:1}
+.dlg{background:#fff;border-radius:10px;padding:14px;width:min(86%,290px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.dlg p{font-size:13px;margin:0 0 12px;font-weight:600}
+.dlg .btns{display:flex;justify-content:flex-end;gap:6px}
+.dlg.busy .b{opacity:.5}
+.toastline{position:absolute;left:8px;right:8px;bottom:8px;font-size:12px;color:#6b6b73;text-align:center}
+/* sections */
+.light{background:var(--surface)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 40px;margin-top:22px}
+.pat{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 2.2em;gap:6px 12px;align-items:center;font-size:15px;margin:0;padding:0;list-style:none}
+.pat .track{height:14px;background:var(--wash);border-radius:7px;overflow:hidden}
+.pat .fill{height:100%;border-radius:7px;background:var(--muted)}
+.pat .fill.bad{background:var(--red)}
+.pat .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.ops{margin-top:18px;border-top:1px solid var(--line)}
+.op{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) minmax(0,10.5em);gap:6px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.op .name b{display:block;font-size:15px}
+.op .name span{font-size:13px;color:var(--muted)}
+.scale{position:relative;height:18px;background:var(--wash);border-radius:9px}
+.scale i{position:absolute;top:0;bottom:0;border-radius:9px;background:var(--muted)}
+.scale i.block{background:var(--red)}
+.axis{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) minmax(0,10.5em);gap:16px;font-size:13px;color:var(--muted);margin-top:16px}
+.axis .ticks{position:relative;height:16px}
+.axis .ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.axis .ticks span:first-child{transform:none}
+.axis .ticks span:last-child{transform:translateX(-100%)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:2px 9px;border-radius:10px;background:var(--wash)}
+.chip.r{background:var(--red-soft);color:var(--red);font-weight:600}
+.chip.a{background:var(--amber);color:var(--amber-ink);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:10px;border-radius:5px;margin-right:6px;vertical-align:middle;background:var(--muted)}
+.legend i.block{background:var(--red)}
+@media(max-width:700px){.op,.axis{grid-template-columns:1fr}.axis>span:first-child,.axis>span:last-child{display:none}}
+/* the three kinds */
+.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:22px}
+.kind{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.kind .when{font-size:14px;color:var(--muted)}
+.kind .k{font-size:13px;font-weight:700;color:var(--muted)}
+.mini{position:relative;background:#f5f5f7;color:#18181b;border-radius:10px;padding:10px;height:150px;overflow:hidden;font-size:13px}
+.mini .card{background:#fff}
+.mini .top{display:flex;justify-content:space-between;align-items:center;margin:-2px 0 8px;font-size:12px;color:#6b6b73;min-height:18px}
+.ex{font-size:14px;margin:0;padding-left:18px}
+/* timeline of thresholds */
+.tl{position:relative;margin-top:28px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tl::before{content:"";position:absolute;left:0;right:0;top:9px;height:3px;background:linear-gradient(90deg,var(--wash),var(--amber))}
+.st{position:relative;padding-top:28px}
+.st::before{content:"";position:absolute;top:2px;left:0;width:17px;height:17px;border-radius:50%;background:var(--surface);border:3px solid var(--amber)}
+.st b{display:block;font-size:22px;font-weight:800}
+.st span{font-size:15px;color:var(--muted)}
+@media(max-width:700px){.tl{grid-template-columns:1fr 1fr}.tl::before{display:none}}
+/* components */
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:22px}
+.part{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.part .demo{background:#f5f5f7;color:#18181b;border-radius:10px;min-height:92px;padding:12px;display:flex;flex-direction:column;justify-content:center;gap:8px;position:relative;overflow:hidden}
+.part p{font-size:14px;margin:0}
+.prog{height:6px;background:#e4e4e7;border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;background:#2f5bd6;border-radius:3px;transition:width .4s}
+.sk{height:12px;border-radius:4px;background:#e4e4e7;animation:pulse 1.4s ease-in-out infinite}
+.dots{display:inline-flex;gap:4px;padding:8px 12px;background:#fff;border-radius:12px;width:max-content}
+.dots i{width:6px;height:6px;border-radius:50%;background:#6b6b73;animation:bob 1s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+.flash{animation:flash 1.6s ease-out infinite}
+/* worst cases */
+.cases{display:grid;gap:14px;margin-top:22px}
+.case{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) minmax(0,1fr);gap:10px 18px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.case h3{font-size:17px}
+.case .num{font-size:14px;color:var(--muted)}
+.case .was,.case .will{font-size:15px;padding:10px 12px;border-radius:10px}
+.case .was{background:var(--red-soft)}
+.case .will{background:var(--blue-wash)}
+.case .was b,.case .will b{display:block;font-size:13px;margin-bottom:2px}
+.case .was b{color:var(--red)}.case .will b{color:var(--blue)}
+@media(max-width:800px){.case{grid-template-columns:1fr}}
+.steps{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;counter-reset:s}
+.steps li{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;counter-increment:s;font-size:15px}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--amber);color:var(--amber-ink);font-weight:800;margin-bottom:8px}
+.steps b{display:block}
+footer{font-size:14px;color:var(--muted)}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes slide{0%{left:-35%}100%{left:100%}}
+@keyframes pulse{50%{opacity:.45}}
+@keyframes bob{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-4px);opacity:1}}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(79,138,42,.6)}60%,100%{box-shadow:0 0 0 8px rgba(79,138,42,0)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <h1>Heute wartet jede Stelle anders. Künftig gibt es drei Arten.</h1>
+    <p class="lead muted">Bestandsaufnahme der Wartezustände in Editor, Fotoseite und id, und ein Konzept dafür: Man wartet nur noch dort, wo das Ergebnis über den nächsten Schritt entscheidet; alles andere läuft sichtbar im Hintergrund weiter.</p>
+    <div class="figs">
+      <div class="fig"><b>12</b><span>verschiedene Muster</span></div>
+      <div class="fig"><b>4</b><span>eigene Spinner</span></div>
+      <div class="fig"><b>3</b><span>graue, blockierende Dialoge</span></div>
+      <div class="fig"><b>10</b><span>lange Vorgänge ohne Anzeige</span></div>
+    </div>
+    <div class="stage">
+      <div class="side">
+        <h3>Annehmen heute <span class="tag bad">blockiert 5–20 s</span></h3>
+        <div class="app" id="before">
+          <div class="top"><b>Datenbank</b><span class="act" id="b-act"><span class="spin"></span>Lädt ...</span></div>
+          <div class="cols">
+            <div class="pane tree" id="b-tree"></div>
+            <div class="pane">
+              <div class="card" id="b-card">
+                <div class="hd"><b>Hafen</b><span class="muted">anna · vorgeschlagen</span></div>
+                <div class="rows"><div>Hafenfest 2026</div><div>Fähre Schnackenburg</div></div>
+                <div class="btns"><span class="b pri">Annehmen</span><span class="b">Verwerfen</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="veil" id="b-veil"><div class="dlg" id="b-dlg"><p>Die Fassung „Hafen“ in die Hauptfassung übernehmen?</p><div class="btns"><span class="b">Abbrechen</span><span class="b pri" id="b-ok">Ja, übernehmen</span></div></div></div>
+        </div>
+      </div>
+      <div class="side">
+        <h3>Annehmen künftig <span class="tag good">weiterarbeiten nach 0,3 s</span></h3>
+        <div class="app" id="after">
+          <div class="top"><b>Datenbank</b><span class="act" id="a-act"><span class="spin"></span><span id="a-step">Übernimmt „Hafen“ · Zusammenführen</span></span></div>
+          <div class="cols">
+            <div class="pane tree" id="a-tree"></div>
+            <div class="pane">
+              <div class="card" id="a-card">
+                <div class="bar" id="a-bar"></div>
+                <div class="hd"><b>Hafen</b><span class="muted">anna · vorgeschlagen</span></div>
+                <div class="rows"><div>Hafenfest 2026</div><div>Fähre Schnackenburg</div></div>
+                <div class="btns"><span class="b pri" id="a-ok">Annehmen</span><span class="b">Verwerfen</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="veil" id="a-veil"><div class="dlg"><p>Die Fassung „Hafen“ in die Hauptfassung übernehmen?</p><div class="btns"><span class="b">Abbrechen</span><span class="b pri">Ja, übernehmen</span></div></div></div>
+          <div class="toastline" id="a-note"></div>
+        </div>
+      </div>
+    </div>
+    <div class="ctrl"><button class="play" id="replay" type="button">Nochmal abspielen</button><span class="clock" id="clock">0,0 s</span><span class="clock muted">Zeitraffer: 1 s hier sind 2 s echt</span></div>
+    <nav class="scroll" aria-label="Abschnitte"><a href="#heute">Was es heute gibt</a><a href="#vorgaenge">Wo es wehtut</a><a href="#arten">Drei Arten</a><a href="#zeit">Wann was erscheint</a><a href="#bausteine">Bausteine</a><a href="#faelle">Die fünf schlimmsten Fälle</a><a href="#reihenfolge">Reihenfolge</a></nav>
+  </div>
+</header>
+
+<section class="band light" id="heute">
+  <div class="wrap">
+    <h2>Zwölf Muster für dieselbe Sache</h2>
+    <p class="muted">Gezählt in Editor, Fotoseite, id und Style-Guide. Rot: Muster, die wegfallen sollen.</p>
+    <div class="grid2">
+      <ul class="pat" id="patterns"></ul>
+      <div>
+        <h3>Was dabei auffällt</h3>
+        <p>Der Editor hat schon eine zentrale Aktivitätsanzeige im Kopf (<code>Activities</code>), „damit nichts einen eigenen Spinner hat“. Gemeldet werden dort aber nur drei Vorgänge: Einträge lesen, Speichern, Hübschen.</p>
+        <p>Annehmen, Aktualisieren, Vorschlagen, der Wechsel der Fassung, der Chat und die Uploads zeigen ihren Zustand jeweils auf eigene Art.</p>
+        <p>Der Style-Guide sagt „nie ein Spinner“. Der Editor nutzt den Style-Guide nicht und hat vier eigene Spinner, an drei Stellen im Code definiert.</p>
+        <p>Im Style-Guide fehlen Beispiele für einen arbeitenden Knopf, einen Fortschritt und eine Meldung.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="vorgaenge">
+  <div class="wrap">
+    <h2>Die langen Vorgänge: wie lange, und was man sieht</h2>
+    <p class="muted">Dauer geschätzt aus dem Weg des Aufrufs (Worker → GitHub, KI). Rot: Man ist während dieser Zeit blockiert.</p>
+    <div class="legend"><span><i class="block"></i>blockiert</span><span><i></i>man kann weiterarbeiten</span></div>
+    <div class="axis"><span></span><div class="ticks"><span style="left:0">0</span><span style="left:30.1%">1 s</span><span style="left:60.2%">5 s</span><span style="left:79.5%">15 s</span><span style="left:100%">30 s</span></div><span>Was man sieht</span></div>
+    <div class="ops" id="ops"></div>
+  </div>
+</section>
+
+<section class="band light" id="arten">
+  <div class="wrap">
+    <h2>Drei Arten des Wartens</h2>
+    <p class="muted">Jede Aktion gehört zu genau einer Art. Die Art entscheidet, was man sieht, nicht die Stelle im Code.</p>
+    <div class="kinds">
+      <div class="kind">
+        <span class="k">1 · Sofort</span>
+        <h3>Das Ergebnis steht sofort da</h3>
+        <span class="when">Wenn das Ergebnis vorhersehbar ist. Der Server arbeitet danach im Hintergrund.</span>
+        <div class="mini" id="k1"><div class="top"><span>Fassung</span><span class="act" id="k1-act"><span class="spin"></span>Speichert</span></div>
+          <div class="card"><div class="hd"><b id="k1-title">Kommentare</b></div><div class="rows" id="k1-rows"><div>Gut so, danke!</div></div></div></div>
+        <ul class="ex"><li>Speichern, Verschieben, Löschen, Umbenennen</li><li>Kommentieren, Vorschlagen</li><li>Fehler: an der Sache und im Kopf, mit „Nochmal“</li></ul>
+      </div>
+      <div class="kind">
+        <span class="k">2 · An der Sache</span>
+        <h3>Die Sache zeigt, dass sie arbeitet</h3>
+        <span class="when">Wenn man auf ein Ergebnis wartet, aber weiterarbeiten kann. Kein Dialog.</span>
+        <div class="mini" id="k2"><div class="top"><span>Fassungen</span><span class="act" id="k2-act"><span class="spin"></span>Aktualisiert „Hafen“</span></div>
+          <div class="card"><div class="bar" id="k2-bar"></div><div class="hd"><b>Hafen</b><span class="muted">anna</span></div><div class="btns"><span class="b pri" id="k2-btn">Aktualisieren</span></div></div></div>
+        <ul class="ex"><li>Annehmen, Aktualisieren, Zusammenführen</li><li>Antwort im Chat, Hübschen, Uploads</li><li>Zählbares mit „3 von 12“</li></ul>
+      </div>
+      <div class="kind">
+        <span class="k">3 · Blockierend</span>
+        <h3>Nur wenn Weitermachen falsch wäre</h3>
+        <span class="when">Der Dialog nennt den Schritt und schließt, sobald dieser eine Schritt fertig ist.</span>
+        <div class="mini" id="k3"><div class="top"><span>Eintrag</span></div>
+          <div class="veil on" style="position:absolute"><div class="dlg"><p id="k3-text">Speichert 2 Einträge</p><div class="prog"><i id="k3-prog" style="width:0"></i></div></div></div></div>
+        <ul class="ex"><li>Start der App</li><li>Speichern vor dem Verlassen</li><li>Sonst nichts</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="zeit">
+  <div class="wrap">
+    <h2>Wann was erscheint</h2>
+    <p class="muted">Angelehnt an die bekannten Schwellen für Antwortzeiten (etwa 0,1 s, 1 s, 10 s). Was einmal erscheint, bleibt mindestens 0,4 s stehen.</p>
+    <div class="tl">
+      <div class="st"><b>bis 0,3 s</b><span>nichts, damit nichts flackert</span></div>
+      <div class="st"><b>ab 0,3 s</b><span>laufender Balken an der Sache, Spinner im Knopf</span></div>
+      <div class="st"><b>ab 2 s</b><span>der Schritt steht in der Aktivität im Kopf</span></div>
+      <div class="st"><b>ab 10 s</b><span>Schritte oder echter Fortschritt, wo möglich „Abbrechen“</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band light" id="bausteine">
+  <div class="wrap">
+    <h2>Sechs Bausteine statt zwölf Muster</h2>
+    <p class="muted">Im Style-Guide mit Beispielen, gemeinsam für Editor, Fotoseite und id. Spinner nur noch im Knopf und in der Aktivität im Kopf.</p>
+    <div class="parts">
+      <div class="part"><div class="demo"><span class="b pri" style="width:max-content"><span class="spin"></span>Annehmen</span><span class="b" style="width:max-content"><span class="spin"></span>Vorschlagen</span></div><h3>Knopf, der arbeitet</h3><p>Sein Text bleibt, ein kleiner Spinner kommt dazu. Ein zweiter Klick tut nichts.</p></div>
+      <div class="part"><div class="demo"><div class="card" style="background:#fff"><div class="bar on"></div><div class="hd"><b>Hafen</b></div></div></div><h3>Laufender Balken</h3><p>Drei Pixel an der Oberkante der Sache: Karte, Spalte oder ganze Seite.</p></div>
+      <div class="part"><div class="demo"><div style="display:flex;justify-content:space-between;font-size:13px"><span>Fotos hochladen</span><span id="pc">3 von 12</span></div><div class="prog"><i id="pb" style="width:25%"></i></div></div><h3>Fortschritt</h3><p>Für alles Zählbare, immer mit „n von m“.</p></div>
+      <div class="part"><div class="demo"><div class="sk" style="width:70%"></div><div class="sk" style="width:55%;margin-left:14px"></div><div class="sk" style="width:62%;margin-left:14px"></div><div class="sk" style="width:40%"></div></div><h3>Platzhalter</h3><p>Wo die Form bekannt ist: Baum beim Wechsel der Fassung, Upload-Seite, 404-Seite.</p></div>
+      <div class="part"><div class="demo"><div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#6b6b73"><span class="spin"></span>Übernimmt „Hafen“ · 1 von 2</div><div style="font-size:12px;background:#fff;border-radius:8px;padding:6px 8px;line-height:1.5"><div>✓ Zusammenführen</div><div style="color:#6b6b73">… Hauptfassung laden</div></div></div><h3>Aktivität im Kopf</h3><p>Jeder Vorgang meldet sich hier an, mit Schritten, Fehlern und „Abbrechen“.</p></div>
+      <div class="part"><div class="demo"><span class="dots"><i></i><i></i><i></i></span><span class="b flash" style="width:max-content;border-color:#4f8a2a">Titel ausgefüllt</span></div><h3>KI und Fertig</h3><p>Eine einzige Punkte-Animation für die KI; Fertiges leuchtet kurz an der Sache auf, ohne Meldung.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="faelle">
+  <div class="wrap">
+    <h2>Die fünf schlimmsten Fälle</h2>
+    <p class="muted">Die längsten Wartezeiten mit der schwächsten Anzeige, und was daraus wird.</p>
+    <div class="cases" id="cases"></div>
+  </div>
+</section>
+
+<section class="band light" id="reihenfolge">
+  <div class="wrap">
+    <h2>Reihenfolge, wenn wir es bauen</h2>
+    <ol class="steps">
+      <li><b>Bausteine</b>im Style-Guide, mit Beispielen und Randfällen</li>
+      <li><b>Aktivität im Kopf</b>so umbauen, dass jeder Vorgang sich anmelden kann</li>
+      <li><b>Die fünf schlimmsten Fälle</b>im Editor</li>
+      <li><b>Die übrigen Stellen</b>in Editor, Fotoseite und id</li>
+      <li><b>e2e-Szenarien</b>Annehmen ohne Sperre, Upload-Seite zeigt sofort ihr Gerüst</li>
+    </ol>
+    <footer><p style="margin-top:22px">Bestandsaufnahme vom 22.12.2026 aus dem Code; Dauern sind Schätzungen, nicht gemessen. Die Fassung „Hafen“ in den Animationen ist ein Beispiel.</p></footer>
+  </div>
+</section>
+
+<script>
+{
+const $ = (id) => document.getElementById(id)
+const patterns = [
+  ['Text statt Anzeige („Einen Moment ...“)', 8, 1], ['Knopf nur ausgegraut', 6, 1], ['Optimistisch, still im Hintergrund', 8, 0],
+  ['Echter Fortschritt (4 Formen)', 5, 0], ['Drehender Spinner (3 Kopien)', 4, 1], ['Platzhalter, pulsierend', 4, 0],
+  ['Punkte-Animation (2 Varianten)', 4, 1], ['Grauer, blockierender Dialog', 3, 1], ['Statuszeilen und Banner', 4, 0],
+  ['Aktivität im Kopf', 1, 0], ['Kurzes Aufleuchten bei Fertig', 1, 0], ['cursor: progress', 1, 1],
+]
+const max = Math.max(...patterns.map((p) => p[1]))
+$('patterns').innerHTML = patterns.map(([name, n, bad]) => `<li style="display:contents"><span>${name}</span><span class="track"><span class="fill${bad ? ' bad' : ''}" style="display:block;width:${(n / max) * 100}%"></span></span><span class="n">${n}</span></li>`).join('')
+
+// log scale: 0 → 0 %, 30 s → 100 %
+const pos = (s) => (s <= 0 ? 0 : (Math.log10(1 + s * 9) / Math.log10(1 + 30 * 9)) * 100)
+const ops = [
+  ['Annehmen', 'Fassung, Editor', 5, 20, 1, [['grauer Dialog', 'r'], ['„Einen Moment ...“']]],
+  ['Sofort annehmen', 'Fassung, Editor', 10, 30, 1, [['grauer Dialog', 'r']]],
+  ['Aktualisieren, Konflikt lösen', 'Fassung, Editor', 5, 20, 0, [['Text im Knopf, oft versteckt', 'r']]],
+  ['Vorschlagen', 'Fassung, Editor', 2, 6, 0, [['nichts', 'r'], ['Knopf bleibt klickbar']]],
+  ['Wechsel der Fassung', 'nicht geladen, Editor', 1, 5, 0, [['leerer Baum', 'r']]],
+  ['Zusammenführen, Löschen, Verbinden', 'Einträge, Editor', 1, 5, 0, [['erst nichts', 'r'], ['dann Kopf']]],
+  ['Speichern vor dem Verlassen', 'Editor', 1, 5, 1, [['Knöpfe grau, kein Text', 'r']]],
+  ['Kommentare, Umbenennen', 'Editor', 1, 2, 0, [['nichts', 'r']]],
+  ['Antwort im Chat', 'KI, Editor', 3, 30, 0, [['3 Anzeigen gleichzeitig']]],
+  ['Hübschen', 'KI, Editor', 10, 30, 0, [['Fortschritt + Abbrechen', 'a']]],
+  ['Upload-Seite öffnen', 'Fotoseite', 0.5, 2, 1, [['leere Seite', 'r']]],
+  ['Eigene Fotos hochladen', 'Fotoseite', 3, 30, 0, [['Fortschritt „x von y“', 'a']]],
+  ['Anmelde-Mail, Code prüfen', 'id', 1, 2, 0, [['nichts', 'r']]],
+]
+$('ops').innerHTML = ops.map(([name, where, a, b, block, chips]) => `<div class="op"><div class="name"><b>${name}</b><span>${where} · ${String(a).replace('.', ',')}–${b} s</span></div><div class="scale" role="img" aria-label="${a} bis ${b} Sekunden${block ? ', blockiert' : ''}"><i class="${block ? 'block' : ''}" style="left:${pos(a)}%;width:${pos(b) - pos(a)}%"></i></div><div class="chips">${chips.map(([t, c]) => `<span class="chip ${c ?? ''}">${t}</span>`).join('')}</div></div>`).join('')
+
+const cases = [
+  ['Annehmen', 'Grauer Dialog, nicht zu verlassen, 5–20 s. Er bleibt über Merge, Neuladen der Liste, Kommentare und das Laden der Hauptfassung stehen.', 'Dialog schließt sofort. Laufender Balken an der Karte, „Annehmen“ arbeitet, im Kopf die Schritte „Zusammenführen“ und „Hauptfassung laden“. Danach verschwindet die Karte.'],
+  ['Sofort annehmen', 'Derselbe graue Dialog, dazu vorher Speichern und Uploads: 10–30 s, sieht eingefroren aus.', 'Wie Annehmen, mit dem Schritt „Speichert 2 Einträge“ vorneweg; jeder Schritt steht im Kopf.'],
+  ['Aktualisieren, Konflikt lösen', 'Der Konflikt-Dialog schließt, danach nur der Text eines Knopfs, der meist versteckt ist. 5–20 s.', 'Laufender Balken an der Karte der Fassung, Schritte im Kopf; der Baum zeigt die Änderungen, sobald sie da sind.'],
+  ['Zusammenführen, Löschen, Verbinden', 'Erst passiert nichts, der Knopf bleibt klickbar; nach einigen Sekunden „Liest Einträge“ im Kopf.', 'Sofort: Das Ergebnis steht im Baum und im Formular; der Server arbeitet im Hintergrund, ein Fehler zeigt sich am Eintrag.'],
+  ['Vorschlagen und Wechsel der Fassung', 'Vorschlagen zeigt nichts (2–6 s); beim Wechsel ist der Baum leer, bis die Fassung geladen ist.', 'Vorschlagen sofort: Die Karte zeigt „vorgeschlagen“. Beim Wechsel steht ein Platzhalter in Form des Baums.'],
+]
+$('cases').innerHTML = cases.map(([name, was, will], i) => `<div class="case"><div><span class="num">${i + 1}</span><h3>${name}</h3></div><div class="was"><b>Heute</b>${was}</div><div class="will"><b>Künftig</b>${will}</div></div>`).join('')
+
+// the trees of the two mock-ups
+const tree = ['Entitäten', '› Orte', '› Personen', '› Organisationen', 'Inhalte', '› Hafenfest 2026', 'Objekte']
+const fill = (el, sk) => (el.innerHTML = sk ? Array.from({ length: 7 }, (_, i) => `<div class="sk" style="width:${[70, 55, 60, 64, 45, 58, 50][i]}%;${i % 3 ? 'margin-left:16px' : ''}"></div>`).join('') : tree.map((t) => `<div>${t}</div>`).join(''))
+
+// the hero: a timeline in seconds (real time = 2 × shown time)
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+let timers = []
+const at = (s, fn) => timers.push(setTimeout(fn, (s * 1000) / 2))
+function play() {
+  timers.forEach(clearTimeout); timers = []
+  fill($('b-tree')); fill($('a-tree'))
+  for (const p of ['b', 'a']) { $(p + '-veil').classList.remove('on'); $(p + '-card').classList.remove('gone'); $(p + '-act').classList.remove('on') }
+  $('b-dlg').classList.remove('busy'); $('b-ok').innerHTML = 'Ja, übernehmen'
+  $('a-bar').classList.remove('on'); $('a-ok').innerHTML = 'Annehmen'; $('a-note').textContent = ''
+  $('a-step').textContent = 'Übernimmt „Hafen“ · Zusammenführen'
+  const start = performance.now()
+  const tick = () => { const t = ((performance.now() - start) / 1000) * 2; $('clock').textContent = `${Math.min(t, 16).toFixed(1).replace('.', ',')} s`; if (t < 16) timers.push(setTimeout(tick, 100)) }
+  tick()
+  // both: the question, then "Ja, übernehmen" at 1 s
+  at(0.3, () => { $('b-veil').classList.add('on'); $('a-veil').classList.add('on') })
+  at(1.2, () => { $('b-dlg').classList.add('busy'); $('b-ok').innerHTML = 'Einen Moment ...'; $('a-veil').classList.remove('on') })
+  // after: the card works at once, the steps go to the header
+  at(1.5, () => { $('a-bar').classList.add('on'); $('a-ok').innerHTML = '<span class="spin"></span>Annehmen' })
+  at(3.2, () => $('a-act').classList.add('on'))
+  at(3.4, () => ($('a-note').textContent = 'Man kann weiterarbeiten, der Baum bleibt bedienbar.'))
+  at(6, () => { $('a-step').textContent = 'Übernimmt „Hafen“ · Hauptfassung laden'; $('a-card').classList.add('gone'); $('a-bar').classList.remove('on') })
+  at(7.5, () => { $('a-act').classList.remove('on'); $('a-note').innerHTML = '<span class="done">✓ Übernommen</span>' })
+  // before: still frozen; then the reload empties the tree
+  at(9, () => { $('b-act').classList.add('on'); fill($('b-tree'), true) })
+  at(13.5, () => { $('b-veil').classList.remove('on'); $('b-card').classList.add('gone'); fill($('b-tree')); $('b-act').classList.remove('on') })
+}
+$('replay').addEventListener('click', play)
+if (reduce) { fill($('b-tree')); fill($('a-tree')) } else play()
+
+// the three kinds, each on its own loop
+if (!reduce) {
+  const loop = (ms, fn) => { fn(); setInterval(fn, ms) }
+  loop(5000, () => {
+    $('k1-rows').innerHTML = '<div>Gut so, danke!</div>'
+    setTimeout(() => { $('k1-rows').insertAdjacentHTML('beforeend', '<div>Bitte noch das Datum prüfen.</div>'); $('k1-act').classList.add('on') }, 900)
+    setTimeout(() => $('k1-act').classList.remove('on'), 2600)
+  })
+  loop(6000, () => {
+    $('k2-bar').classList.remove('on'); $('k2-btn').innerHTML = 'Aktualisieren'; $('k2-act').classList.remove('on')
+    setTimeout(() => { $('k2-bar').classList.add('on'); $('k2-btn').innerHTML = '<span class="spin"></span>Aktualisieren' }, 700)
+    setTimeout(() => $('k2-act').classList.add('on'), 1700)
+    setTimeout(() => { $('k2-bar').classList.remove('on'); $('k2-btn').innerHTML = '<span class="done">✓</span>Aktualisiert'; $('k2-act').classList.remove('on') }, 4200)
+  })
+  loop(4000, () => {
+    $('k3-prog').style.transition = 'none'; $('k3-prog').style.width = '0'; $('k3-text').textContent = 'Speichert 2 Einträge'
+    setTimeout(() => { $('k3-prog').style.transition = 'width 2.4s linear'; $('k3-prog').style.width = '100%' }, 300)
+    setTimeout(() => ($('k3-text').textContent = 'Gespeichert'), 2800)
+  })
+  let n = 3
+  loop(900, () => { n = n >= 12 ? 1 : n + 1; $('pc').textContent = `${n} von 12`; $('pb').style.width = `${(n / 12) * 100}%` })
+}
+}
+</script>
+</body>
+</html>
