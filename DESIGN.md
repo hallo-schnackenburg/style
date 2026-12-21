@@ -71,7 +71,7 @@ Two value sets, switched at 768 px (HeroUI `md` breakpoint): touch (below) and d
 | Field | 40 touch, 36 desktop | | |
 | Tab | 32 | | |
 | Main action of a form | xl: 56 touch and desktop, text 16/600 | | |
-| Chip | 24 | | |
+| Chip (one line; a long name ends in an ellipsis) | 24 | | |
 
 Defaults: md. Main action of a form: xl (a size of our own, 56, very large on purpose). Confirming button of a dialog: lg. Row actions, filters, the editor's toolbar: sm. Minimum target size 32.
 

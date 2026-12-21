@@ -2,7 +2,7 @@
 
 Shared look of the Schnackenburg apps. Rules and decisions: `DESIGN.md` (new, HeroUI-based tokens and components, the page header); `STYLE.md` is the older text and is replaced as the apps are migrated.
 
-**Migration:** `tokens.css` and `components.css` use the new names (`--foreground`, `--border`, `.button--primary`, `.chip`, `.page-head` …). `id` is migrated. `photos`, `news`, `calendar` still hold copies of the old files: do not run `bin/sync` in them before their own CSS and markup are migrated. `check.js` still measures against the old rules.
+**Migration:** `tokens.css` and `components.css` use the new names (`--foreground`, `--border`, `.button--primary`, `.chip`, `.page-head` …). `id`, `photos`, `news` and `calendar` are migrated and hold copies of the current files. `check.js` still measures against the old rules.
 
 Shared look of the Schnackenburg apps. Visual reference: `index.html` (`style/bin/serve`, then http://localhost:4010).
 

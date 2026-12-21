@@ -29,7 +29,8 @@ window.styleCheck = function styleCheck() {
   for (const el of document.querySelectorAll('h1, h2, h3, p, a, button, dd, dt, li, span, label, div')) {
     if (!visible(el)) continue
     const s = getComputedStyle(el)
-    if ((s.overflow === 'hidden' || s.textOverflow === 'ellipsis') && el.scrollWidth > el.clientWidth + 1 && el.textContent.trim()) flag('cut-off', 'text is cut off', el)
+    // A chip ends a long name in an ellipsis on purpose (components.css); everything else that cuts text off is a finding.
+    if ((s.overflow === 'hidden' || s.textOverflow === 'ellipsis') && el.scrollWidth > el.clientWidth + 1 && el.textContent.trim() && !el.classList.contains('chip')) flag('cut-off', 'text is cut off', el)
   }
 
   // 3. in a row of label and value the first lines share a baseline
