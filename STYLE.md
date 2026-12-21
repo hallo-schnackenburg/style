@@ -33,7 +33,13 @@ Type: Inter variable with optical size. Titles weight 600, letter-spacing -0.02e
 - **Facts** (`.facts`): label left, value right, first lines of both on one baseline. Values that lead somewhere are pills.
 - **Inline editing** (`textarea.edit`): sits exactly where plain text would (its frame hangs outside the column) and shows the frame only on hover and focus; auto-growing; saves on change; Return ends the field.
 - **Dialog** (`dialog.confirm`): one style. Text centered, the answer that goes on is the big amber button on top (`Ja, entfernen`), the way out is a quiet text button below (`Nein`). In the DOM: cancel first, ok second. No native confirm/alert.
-- **Skeletons**: while something loads, show grey pulsing shapes in its place (`.skeleton`, `.line`, `.rows li::before`), never a spinner. Counts are remembered from the last visit.
+- **Warten** (one concept for every app; the editor has the same pieces in its own colours). Every action is one of three kinds:
+  1. *At once*: the result is predictable (save, move, delete, rename, comment, propose). It shows at once; the server works afterwards, which only the activity in the header (editor) shows. A failure shows at the thing and in the header, with "Nochmal".
+  2. *At the thing*: the person waits for a result but can go on working (accept, update, merge, chat answer, Hübschen, uploads). No dialog: the thing gets the running bar (`.working`), its button keeps its text and gets a spinner (`aria-busy="true"`); what can be counted gets `progress.bar` with "n von m".
+  3. *Blocking*: only where going on would be wrong (start of the app, saving before leaving). The dialog names the step and closes as soon as that one step is done.
+  Times: nothing in the first 300 ms (built into the pieces); from 2 s the step is in the header activity; from 10 s steps or real progress, and "Abbrechen" where possible. Something that appeared stays at least 400 ms. Done shows at the thing itself (a short glow), not as a message.
+  Spinners only in a busy button and in the header activity. No "Einen Moment ...", no greyed dialog that waits for a server.
+- **Skeletons**: while content of a known shape loads, grey pulsing shapes stand in its place (`.skeleton`, `.line`, `.rows li::before`). Counts are remembered from the last visit.
 
 ## Layout rules
 
