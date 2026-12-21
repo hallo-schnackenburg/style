@@ -9,7 +9,7 @@ Shared look of the Schnackenburg apps. Visual reference: `index.html` (`style/bi
     bin/serve                            serves this folder on :4010
     bin/sync ../photos/assets/shared     copy tokens, components and fonts into an app
     bin/sync --icons-only <dir>          only the favicons (for an app with a style of its own)
-    icons/                               favicons of the apps, green (site) and grey (`-dev`, test deployments); `ruby icons/generate.rb` writes the SVGs
+    icons/                               favicons of the apps, a colour per environment (see below); `ruby icons/generate.rb` writes the SVGs
     check.js                             `styleCheck()` / `styleCheckPages(urls)` measure pages in the browser (see STYLE.md)
 
 ## Workers that send their own pages
@@ -18,6 +18,6 @@ Shared look of the Schnackenburg apps. Visual reference: `index.html` (`style/bi
 
 ## Favicons
 
-`icons/<app>.svg` for the site, `icons/<app>-dev.svg` for test deployments (the apps pick it when `NOINDEX=1`). The 180 px PNGs next to them (home screen, browsers without SVG icons) are made of the SVGs with resvg: `npm i @resvg/resvg-js`, then render each SVG with `fitTo: { mode: 'width', value: 180 }`. Run `bin/sync` in the apps after a change.
+One per environment, so that the tabs can be told apart: `icons/<app>.svg` production (green), `<app>-dev.svg` dev (yellow), `<app>-local.svg` the own machine (grey), `<app>-test.svg` test (red; there is no such environment yet). The sites pick it by `ENVIRONMENT` (none: local; the build workflows set it), the editor by the mode of Vite (`app/.env*`). The 180 px PNGs next to them (home screen, browsers without SVG icons) are made of the SVGs with resvg: `npm i @resvg/resvg-js`, then render each SVG with `fitTo: { mode: 'width', value: 180 }`. Run `bin/sync` in the apps after a change.
 
-The sign-in service has no assets folder: `icons/generate.rb` also writes its two icons into `id/src/icons.ts` (the Worker sends them at `/icon.svg`, grey unless `ENVIRONMENT` is `production`). `id` has no PNG.
+The sign-in service has no assets folder: `icons/generate.rb` also writes its icons into `id/src/icons.ts` (the Worker sends them at `/icon.svg`, by its `ENVIRONMENT`). It also copies the icons of the editor into `editor/app/public/icons`. `id` and the editor have no PNG.
