@@ -42,6 +42,12 @@ GLYPHS = {
     <path d="M44 14 12 42h9v30h46V42h9z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
     <rect x="37" y="50" width="14" height="24" fill="TILE"/>
   G
+  "schema" => <<~G,
+    <path d="M26 24v40h30M26 44h30" fill="none" stroke="#fff" stroke-width="6"/>
+    <rect x="14" y="14" width="26" height="18" rx="4" fill="#fff"/>
+    <rect x="50" y="35" width="26" height="18" rx="4" fill="#fff"/>
+    <rect x="50" y="57" width="26" height="18" rx="4" fill="#fff"/>
+  G
   "me" => <<~G,
     <circle cx="44" cy="28" r="15" fill="#fff"/>
     <path d="M14 76 a30 30 0 0 1 60 0 z" fill="#fff"/>
