@@ -1,11 +1,11 @@
 #!/usr/bin/env ruby
 # Writes the favicons of the apps, one per environment, in a colour of its own so that the tabs can be told apart: `<app>.svg` is production,
-# `<app>-local.svg`, `<app>-dev.svg` and `<app>-test.svg` are the others.
+# `<app>-local.svg`, `<app>-dev.svg`, `<app>-staging.svg` and `<app>-test.svg` are the others.
 # The PNGs next to them (180 px, for the home screen and as a fallback of browsers without SVG icons) are made of the SVGs: see README.md.
 require "fileutils"
 
-# Green is the green of the town's logo. There is no test environment yet; its colour is decided.
-COLORS = { "" => "#94b539", "-local" => "#6b7280", "-dev" => "#e0a100", "-test" => "#c8372d" }.freeze
+# Green is the green of the town's logo.
+COLORS = { "" => "#94b539", "-local" => "#6b7280", "-dev" => "#e0a100", "-staging" => "#2f6fd0", "-test" => "#c8372d" }.freeze
 
 GLYPHS = {
   "photos" => <<~G,
